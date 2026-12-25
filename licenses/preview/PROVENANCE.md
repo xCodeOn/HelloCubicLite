@@ -1,0 +1,6 @@
+# Preview build provenance / notices
+
+- xCodeOn ClockFace and preview bridge: GPL-3.0-or-later, as marked in source; existing base-project attribution retained.
+- DejaVu derived glyphs: `../ClockGlyphs-DejaVu.txt`.
+- Pinned PlatformIO dependency: [Moon On Our Nation Arduino_GFX 1.6.4](https://github.com/moononournation/Arduino_GFX); extraction uses the exact local dependency source, not a separately redistributed source copy. Its source header identifies the original Adafruit GFX implementation and LovyanGFX arc code. The used primitives are non-arc line, ellipse/circle, rounded rectangle and triangle methods. The upstream Adafruit BSD notice is reproduced here from its official repository. Review the dependency's own source and notices when redistributing it.
+- Browser WASM built with official [WASI SDK 24.0](https://github.com/WebAssembly/wasi-sdk/releases/tag/wasi-sdk-24), Clang 18.1.2 (LLVM commit 26a1d6601d727a96f4301d0d8647b5a42760ae0c). SDK archive SHA-256: `c6c38aab56e5de88adf6c1ebc9c3ae8da72f88ec2b656fb024eda8d4167a0bc5` for Linux x86_64. LLVM 18.1.2 license copied from upstream `llvmorg-18.1.2/LICENSE.TXT`. The wasi-libc official repository license notice and license texts (retrieved separately from upstream) explain its Apache/LLVM/MIT terms. The compiler toolchain itself is not included in the product archive.

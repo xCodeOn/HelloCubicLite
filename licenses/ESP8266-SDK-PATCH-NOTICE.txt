@@ -1,0 +1,15 @@
+xCodeOn 1.1.2: narrow patches to Arduino ESP8266 framework 3.1.2
+Upstream: https://github.com/esp8266/Arduino/tree/3.1.2
+Package: PlatformIO framework-arduinoespressif8266 3.30102.0 (3.1.2), pinned in platformio.ini/package-lock.json.
+Original notices and headers are retained verbatim in generated project-local modified translation units.
+
+ESP8266WiFiScan.cpp
+Copyright (c) 2014 Ivan Grokhotkov. Reworked on 28 Dec 2015 by Markus Sattler.
+WiFiClientSecureBearSSL.cpp
+Copyright (c) 2018 Earle F. Philhower, III.
+WiFiClient.cpp
+Copyright (c) 2014 Ivan Grokhotkov.
+
+All three files are LGPL-2.1-or-later, according to their original source notices.
+A verbatim LGPL 2.1 license text from the pinned SDK accompanies this notice: Arduino-ESP8266-LGPL-2.1.txt.
+The exact upstream source versions and reproducible transformations are provided through the pinned package manifest and scripts/patch_sdk_esp8266.py. The installed framework is not overwritten. New modifications are marked with xCodeOn comments and are available under the same LGPL terms.

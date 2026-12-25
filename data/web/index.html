@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#101215">
+  <title>xCodeOn · Управление</title>
+  <link rel="stylesheet" href="/css/style.css?v=1.1.8">
+  <script defer src="/js/controls.js?v=1.1.8"></script>
+  <script defer src="/js/clockface-preview.js?v=1.1.8"></script>
+  <script defer src="/js/media-tools.js?v=1.1.8"></script>
+  <script defer src="/js/app.js?v=1.1.8"></script>
+</head>
+<body>
+  <a class="skip" href="#content">К содержимому</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Главная xCodeOn">
+        <svg viewBox="0 0 42 42" width="38" height="38" fill="none" aria-hidden="true"><path d="M21 3.5 36.2 12.2v17.6L21 38.5 5.8 29.8V12.2L21 3.5Z" stroke="currentColor" stroke-width="1.7"/><path d="m5.8 12.2 15.2 8.7 15.2-8.7M21 20.9v17.6M13.5 8l15 8.7" stroke="currentColor" stroke-width="1.35"/></svg>
+        <span><strong>xCodeOn</strong><small>УПРАВЛЕНИЕ</small></span>
+      </a>
+      <nav id="nav" aria-label="Основная навигация"></nav>
+      <footer class="side-footer">
+        <div class="device-mini"><span class="device-mark" data-icon="monitor"></span><span><strong>HelloCubic Lite</strong><small>ESP8266 · 240 × 240</small></span></div>
+        <div class="copyright">Открытая прошивка · GPL-3.0</div>
+      </footer>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb"><button id="mobile-nav" class="icon-btn mobile-only" aria-label="Открыть меню" data-icon="menu" aria-expanded="false"></button><span>Устройство</span><span class="crumb-sep">/</span><span id="crumb">Обзор</span></div>
+        <div class="header-actions">
+          <span id="connection" class="connection"><i></i><span>Подключение</span></span>
+          <button class="icon-btn" id="refresh" title="Обновить данные устройства" aria-label="Обновить данные устройства" data-icon="refresh"></button>
+          <a class="icon-btn" href="#security" title="Безопасность" aria-label="Безопасность" data-icon="lock"></a>
+        </div>
+      </header>
+      <main id="content" tabindex="-1">
+        <div id="auth-banner" class="banner" hidden><div data-icon="lock"></div><div><strong>Защита токеном включена</strong><p>Введите токен, чтобы открыть настройки куба.</p></div><a class="button" href="#security">Войти <span data-icon="arrow-right"></span></a></div>
+        <div id="connection-retry" class="banner" hidden><div data-icon="wifi"></div><div><strong>Связь с кубом прервана</strong><p>Панель автоматически восстановит подключение. Несохранённые настройки остаются в открытой вкладке.</p></div></div><div id="page"></div>
+      </main>
+      <div class="workspace-footer"><span>Управление xCodeOn</span><span>Только для локальной сети · <a href="https://github.com/Times-Z/GeekMagic-Open-Firmware" rel="noopener noreferrer" target="_blank">Открытые исходники</a></span></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

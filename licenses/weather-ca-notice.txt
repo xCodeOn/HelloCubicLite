@@ -1,0 +1,7 @@
+Weather trust archive data/certs.ar contains public root CA certificates selected
+from the Mozilla-derived OS public trust store. The raw PEM certificate bytes
+are retained in include/app/WeatherRoots.h; tools/build_weather_certstore.py
+converts them into a deterministic ar archive and digest header.
+These are public trust anchors, not private keys and not weather API credentials.
+Their respective subjects and expiry dates can be inspected with OpenSSL.
+All HTTPS requests use BearSSL trust validation; no setInsecure fallback is used.

@@ -1,0 +1,9 @@
+# xCodeOn 1.1.2: ограниченные исправления Arduino ESP8266 3.1.2
+
+Все три файла оригинального SDK проходят строгую проверку SHA-256, создаются проектно-локальные изменённые копии в каталоге сборки и подставляются через PlatformIO AddBuildMiddleware. Отсутствие хотя бы одной подмены блокирует линковку. Установленный SDK, глобальный allocator, исключения и TLS validation не изменяются.
+
+1. `ESP8266WiFiScan.cpp`: прежнее исправление 1.1.1 хранит до 32 сильнейших AP по RSSI с устойчивым порядком одинакового сигнала, nothrow, ноль результатов при OOM; index>=count недопустим. `bss_info`=80 B, максимум 2560 B массива. ScanDelete не отменяет активную аппаратную операцию; поздний callback завершается штатно.
+2. `WiFiClientSecureBearSSL.cpp`: прежнее исправление сохраняет caller timeout через `_freeSSL` в начале `_connectSSL`. Новое 1.1.2: при отказе nothrow выделения SSL iobuf переключение на вторую кучу не создаёт shared_ptr контрольный блок для nullptr. При отказе обоих malloc возвращается пустой shared_ptr, `_connectSSL` завершает соединение с ошибкой. Успешное выделение всё ещё создаёт обычный shared_ptr; нельзя утверждать полностью OOM-safe SDK. Требуется приложение с проверками свободного heap и contiguous block до начала TLS.
+3. `WiFiClient.cpp`: прежний `new ClientContext` после успешного tcp_new мог завершить прошивку на OOM. Теперь nothrow, при отказе `tcp_abort(pcb)` до ref, инициализации TCP callbacks и connect, с возвратом 0. Поведение нормального подключения, повторного соединения, error cleanup не изменено.
+
+Host tests из **точных изменённых функций**: 13/13 scan, 4/4 timeout lifecycle, 1 static unchanged SNI/certificate/handshake, 3/3 buffer primary/fallback/total failure, 4/4 TCP state/failure/reconnect, всего 25/25. Проверка 1.1.2 не является измерением физического ESP8266. Подробнее о старом риске weather-save в WEATHER-MEMORY-AUDIT-RU.md. Точная сборка и provenance в QA.

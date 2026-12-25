@@ -1,0 +1,15 @@
+.pio/
+.venv/
+.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+*.bin
+*.elf
+*.map
+*.dump
+*.log
+flash-backup*
+backup*.bin
