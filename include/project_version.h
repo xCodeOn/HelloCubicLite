@@ -3,7 +3,7 @@
 #pragma once
 
 #ifndef PROJECT_VER
-#define PROJECT_VER "xCodeOn-1.1.8"
+#define PROJECT_VER "xCodeOn-1.1.9"
 #endif
 
-static const char PROJECT_VER_STR[] = "xCodeOn-1.1.8";
+static const char PROJECT_VER_STR[] = "xCodeOn-1.1.9";

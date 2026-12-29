@@ -19,6 +19,7 @@
 
 #include <ArduinoJson.h>
 #include <Logger.h>
+#include <utility>
 
 #include "wireless/WiFiManager.h"
 #include "display/DisplayManager.h"
@@ -164,14 +165,12 @@ void WiFiManager::loop(){
             _connectStarted=true;_connectStartedAt=now;App::invalidate();return;
         }
         if(isConnected()&&WiFi.SSID()==_pendingSsid){
-            configManager.setWiFi(_pendingSsid.c_str(),_pendingPass.c_str());
-            if(configManager.save()){
-                _staSsid=_pendingSsid;_staPass=_pendingPass;
+            if(configManager.saveWiFi(_pendingSsid.c_str(),_pendingPass.c_str())){
+                _staSsid=std::move(_pendingSsid);_staPass=std::move(_pendingPass);
                 _stationWanted=true;_recovering=false;
                 _connectionState=F("connected");_connectionError="";
                 _apMode=false;_recovery.online();
             }else{
-                configManager.setWiFi(_staSsid.c_str(),_staPass.c_str());
                 _connectionState=F("error");_connectionError=F("Сеть подключена, но настройки не сохранены; возврат к прежней сети");
                 restoreSavedStation();
             }
@@ -198,6 +197,8 @@ void WiFiManager::loop(){
     if(action.retry){
         // Retry only while no IP is established, and with bounded backoff.
         // Saved credentials in secure store are not modified by this operation.
+        if(WiFi.getMode()!=WIFI_STA&&WiFi.getMode()!=WIFI_AP_STA)
+            WiFi.mode(_apMode?WIFI_AP_STA:WIFI_STA);
         WiFi.setAutoReconnect(true);
         WiFi.begin(_staSsid.c_str(),_staPass.c_str());
     }

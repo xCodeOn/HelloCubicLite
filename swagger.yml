@@ -1,7 +1,7 @@
 openapi: "3.0.0"
 info:
   title: "xCodeOn local API"
-  version: "1.1.2"
+  version: "1.1.9"
   description: "Trusted private subnet only. Numeric local IP and same-origin local write marker. Optional bearer protection is OFF by default; required for protected operations only when enabled."
 servers:
   - 

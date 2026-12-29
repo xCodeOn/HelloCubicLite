@@ -5,6 +5,5 @@ struct ConfigManager{
  const char* getSSID()const{return ssid.c_str();}
  const char* getPassword()const{return password.c_str();}
  const char* getNtpServer()const{return ntp.c_str();}
- void setWiFi(const char* s,const char* p){ssid=s;password=p;}
- bool save(){++saves;return saveOk;}
+ bool saveWiFi(const char* s,const char* p){++saves;if(!saveOk)return false;ssid=s;password=p;return true;}
 };

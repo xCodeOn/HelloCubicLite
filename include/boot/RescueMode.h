@@ -22,7 +22,7 @@
 
 #include <cstdint>
 
-// Boot loop detection: if the device reboots BOOT_LOOP_THRESHOLD times
+// Boot loop detection: if the device crashes BOOT_LOOP_THRESHOLD times
 // before BOOT_STABLE_MS elapses, rescue mode is entered
 static constexpr uint32_t BOOT_LOOP_THRESHOLD = 3;
 static constexpr uint32_t BOOT_STABLE_MS = 20000;

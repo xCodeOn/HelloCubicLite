@@ -134,7 +134,7 @@ def _preprocess_multiline_annotations(text):
 def build_openapi(annotations):
     api = {
         'openapi': '3.0.0',
-        'info': {'title': 'xCodeOn local API', 'version': '1.1.2', 'description': 'Trusted private subnet only. Numeric local IP and same-origin local write marker. Optional bearer protection is OFF by default; required for protected operations only when enabled.'},
+        'info': {'title': 'xCodeOn local API', 'version': '1.1.9', 'description': 'Trusted private subnet only. Numeric local IP and same-origin local write marker. Optional bearer protection is OFF by default; required for protected operations only when enabled.'},
         'servers': [
             {
                 'url': 'http://{host}/',

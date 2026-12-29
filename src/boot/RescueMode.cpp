@@ -24,6 +24,7 @@
 #include <Updater.h>
 
 #include "boot/RescueMode.h"
+#include "boot/BootRecoveryPolicy.h"
 #include "app/OtaSession.h"
 #include "app/LocalAccess.h"
 #include "app/OptionalAuth.h"
@@ -107,34 +108,17 @@ auto RescueMode::checkBootLoop() -> bool {
              data.magic, data.crashCount);
     Logger::info(logBuf.data(), "RescueMode");
 
-    String persistentStr = configManager.secure.get("rescue_persistent_crash_count", "0");
-    auto persistentCount = static_cast<uint32_t>(persistentStr.toInt());
-
-    persistentCount++;
-    bool putOk = configManager.secure.put("rescue_persistent_crash_count", String(persistentCount).c_str());
-    if (!putOk) {
-        Logger::warn("Failed to persist rescue_persistent_crash_count", "RescueMode");
-    } else {
-        Logger::info((String("Persistent boot counter incremented to ") + String(persistentCount)).c_str(),
-                     "RescueMode");
-    }
-
-    configManager.secure.put("rescue_last_boot_clean", "0");
-
-    if (!readOk || data.magic != RTC_MAGIC) {
-        data.magic = RTC_MAGIC;
-        data.crashCount = 1;
-        writeRtcBoot(data);
-
-        Logger::info("RTC initialized, crashCount=1", "RescueMode");
-    } else {
-        data.crashCount++;
-        writeRtcBoot(data);
-
-        snprintf(logBuf.data(), logBuf.size(), "Crash counter incremented to %u (threshold=%u)", data.crashCount,
-                 BOOT_LOOP_THRESHOLD);
-        Logger::info(logBuf.data(), "RescueMode");
-    }
+    const auto* reset=ESP.getResetInfoPtr();
+    const bool crash=BootRecovery::isCrash(reset?reset->reason:UINT32_MAX);
+    const auto previous=static_cast<uint32_t>(configManager.secure.get("rescue_persistent_crash_count","0").toInt());
+    const auto persistentCount=BootRecovery::next(previous,crash);
+    if(persistentCount!=previous)
+        configManager.secure.put("rescue_persistent_crash_count",String(persistentCount).c_str());
+    // Normal power cycles and intentional restarts never count as crashes.
+    // Skip flash writes on unchanged values; leave genuine crash rescue active.
+    configManager.secure.put("rescue_last_boot_clean",crash?"0":"1");
+    data.crashCount=BootRecovery::next(readOk&&data.magic==RTC_MAGIC?data.crashCount:0,crash);
+    data.magic=RTC_MAGIC;writeRtcBoot(data);
 
     if (data.crashCount >= BOOT_LOOP_THRESHOLD) {
         _active = true;

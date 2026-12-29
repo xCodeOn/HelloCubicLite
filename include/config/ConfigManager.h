@@ -44,7 +44,7 @@ class ConfigManager {
     ConfigManager(const char* filename = "/config.json");
     bool load(bool allowFilesystem=true);
     bool save();
-    void setWiFi(const char* newSsid, const char* newPassword);
+    bool saveWiFi(const char* newSsid, const char* newPassword);
     const char* getSSID() const;
     const char* getPassword() const;
     uint8_t getLCDRotation() const;

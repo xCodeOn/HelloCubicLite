@@ -33,8 +33,11 @@ ConfigManager::ConfigManager(const char* filename) : filename(filename), secure(
  */
 auto ConfigManager::load(bool allowFilesystem) -> bool {
     // Credentials survive filesystem OTA; load them even if the config file is absent.
-    this->ssid = secure.get("wifi_ssid","").c_str();
-    this->password = secure.get("wifi_password","").c_str();
+    String savedSsid,savedPassword;
+    if(!secure.getChecked("wifi_ssid",savedSsid)||!secure.getChecked("wifi_password",savedPassword))return false;
+    if(savedSsid.length()<=32&&savedPassword.length()<=64){
+        this->ssid=savedSsid.c_str();this->password=savedPassword.c_str();
+    }
     // RC3 uses trusted local-network access. Ignore and remove obsolete RC1 token.
     if(!secure.get("api_token","").isEmpty())secure.remove("api_token");
     if (!allowFilesystem || !LittleFS.begin()) return false;
@@ -48,8 +51,12 @@ auto ConfigManager::load(bool allowFilesystem) -> bool {
     this->ntp_server=(doc["ntp_server"]|"");
     bool migrate=false;
     if(this->ssid.empty() && doc["wifi_ssid"].is<const char*>()){
-      this->ssid=(doc["wifi_ssid"]|"");this->password=(doc["wifi_password"]|"");
-      migrate=true;
+      const char* legacySsid=doc["wifi_ssid"]|"";
+      const char* legacyPassword=doc["wifi_password"]|"";
+      if(*legacySsid){
+          if(!saveWiFi(legacySsid,legacyPassword))return false;
+          migrate=true;
+      }
     }
     if(doc.containsKey("api_token"))migrate=true; // sanitize legacy config; do not ingest token
     if(migrate) ConfigManager::save();
@@ -94,13 +101,12 @@ auto ConfigManager::setLCDRotation(uint8_t newRotation) -> void { lcd_rotation =
  *
  * @return void
  */
-auto ConfigManager::setWiFi(const char* newSsid, const char* newPassword) -> void {
-    if (newSsid != nullptr) {
-        ssid = newSsid;
-    }
-    if (newPassword != nullptr) {
-        password = newPassword;
-    }
+auto ConfigManager::saveWiFi(const char* newSsid,const char* newPassword) -> bool {
+    if(!newSsid||!*newSsid||strlen(newSsid)>32||!newPassword||strlen(newPassword)>64)return false;
+    // Persist the confirmed pair independently of unrelated filesystem settings.
+    if(!secure.putCredentials(newSsid,newPassword))return false;
+    ssid=newSsid;password=newPassword;
+    return true;
 }
 /**
  * @brief Save the current configuration to the file
@@ -119,10 +125,7 @@ auto ConfigManager::save() -> bool {
     if(doc.overflowed()){file.close();LittleFS.remove("/config.tmp");return false;}
     auto expected=measureJson(doc);auto count=serializeJson(doc,file);file.close();
     if(count!=expected){LittleFS.remove("/config.tmp");return false;}
-    String prevSsid,prevPassword;if(!secure.getChecked("wifi_ssid",prevSsid)||!secure.getChecked("wifi_password",prevPassword)){LittleFS.remove("/config.tmp");return false;}
-    if(!secure.putCredentials(getSSID(),getPassword())){LittleFS.remove("/config.tmp");return false;}
     if(!LittleFS.rename("/config.tmp",filename.c_str())){
-      secure.putCredentials(prevSsid.c_str(),prevPassword.c_str());
       LittleFS.remove("/config.tmp");return false;
     }
     return true;

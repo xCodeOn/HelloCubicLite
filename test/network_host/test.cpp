@@ -63,6 +63,16 @@ int main(){
  JsonDocument setup;auto setupList=setup.to<JsonArray>();check(factory.scanNetworks(setupList)==S::Running&&WiFi.currentMode==WIFI_AP_STA,"AP scan briefly enables STA");
  WiFi.scanStatus=1;check(factory.scanNetworks(setupList)==S::Ready,"factory scan returns result");
  testNow+=500;factory.loop();check(WiFi.currentMode==WIFI_AP,"factory scan restores AP-only");
+ // New manager uses the durable successful network after a modeled restart.
+ auto savedSsid=configManager.ssid,savedPassword=configManager.password;const auto saves=configManager.saves;
+ for(unsigned reboot=0;reboot<20;reboot++){
+   WiFi=FakeWiFi{}; WiFiManager restart(savedSsid.c_str(),savedPassword.c_str(),"MagicCube","88888888");restart.begin();
+   check(WiFi.ssid=="new"&&WiFi.lastPassword=="password"&&WiFi.begins==1,"restart begins saved network without pairing");
+   testNow+=12000;restart.loop();check(restart.isApMode(),"router late at boot keeps recovery AP");
+   testNow+=8000;restart.loop();check(WiFi.ssid=="new"&&WiFi.begins==2,"router late retry uses same saved pair");
+   WiFi.link=WL_CONNECTED;restart.loop();check(!restart.isApMode(),"late router connects automatically");
+ }
+ check(configManager.saves==saves,"retries and cold boots do not persist again");
  // 72h virtual soak with repeated drop/recover and uint32 wrap.
  WifiRecovery::Policy p;uint32_t t=0xffff0000u;unsigned retries=0,ap=0;bool apActive=false;
  for(unsigned i=0;i<72u*3600u;i++,t+=1000u){bool online=(i%3600u)<3300u;if(online)apActive=false;auto a=p.tick(t,online,true,apActive,false);if(a.retry)++retries;if(a.openAp){++ap;apActive=true;}if(online)assert(!a.retry&&!a.openAp);}
