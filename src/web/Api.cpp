@@ -1403,7 +1403,9 @@ void handleWifiConnect(Webserver* webserver) {
         fail(webserver,400,F("Недопустимое имя сети или пароль"));return;
     }
 
-    if(!LittleFS.exists("/web/xcodeon.marker")){fail(webserver,409,F("Сначала установите файловую систему"));return;}
+    // The boot guard already validated the mounted data schema. A supported
+    // legacy image can lack the marker, and uses the immutable embedded UI.
+    if(recoveryFilesystemOnly){fail(webserver,409,F("Сначала восстановите файловую систему"));return;}
     bool accepted=wifiManager && wifiManager->connectToNetwork(ssid,password,WIFI_CONNECT_TIMEOUT_MS);
     JsonDocument resp;resp["status"]=accepted?"connecting":"error";resp["ssid"]=ssid;
     if(!accepted)resp["message"]=F("Подключение уже выполняется или параметры неверны");

@@ -22,6 +22,7 @@
 #include <Arduino_GFX_Library.h>
 #include <SPI.h>
 #include "app/RecoveryPage.h"
+#include "boot/BootFilesystem.h"
 
 #include <Logger.h>
 #include "project_version.h"
@@ -62,16 +63,15 @@ bool recoveryFilesystemOnly=false;
 Webserver* webserver = nullptr;
 NTPClient* ntpClient = nullptr;
 
-/**
- * @brief Check whether LittleFS contains at least one entry
- *
- * @return true if filesystem root has any file/dir entry
- */
-static auto littleFsHasEntries() -> bool {
-    if(!LittleFS.exists("/web/index.html")||!LittleFS.exists("/web/css/style.css")||!LittleFS.exists("/web/js/app.js")||!LittleFS.exists("/certs.ar"))return false;
-    auto marker=LittleFS.open("/web/xcodeon.marker","r");
-    if(!marker||marker.size()!=strlen("xCodeOn web schema 2\n"))return false;
-    return marker.readString()=="xCodeOn web schema 2\n";
+static BootFilesystem::State bootFilesystem=BootFilesystem::State::StorageUnavailable;
+static const __FlashStringHelper* recoveryReason(){
+    switch(bootFilesystem){
+        case BootFilesystem::State::StorageUnavailable:return F("Не удалось прочитать защищённые настройки (NVS). Не стирайте память.");
+        case BootFilesystem::State::InterruptedWrite:return F("Незавершённое обновление файловой системы. Сначала сохраните резервную копию.");
+        case BootFilesystem::State::MountFailed:return F("Файловая система не монтируется. Не форматируйте без полной резервной копии.");
+        case BootFilesystem::State::UnknownSchema:return F("Не распознана схема файловой системы. Не перепрошивайте её без полной резервной копии.");
+        default:return F("Файловая система доступна.");
+    }
 }
 /**
  * @brief Initializes the system
@@ -86,7 +86,8 @@ void setup() {
     constexpr int TOTAL_STEPS = 5;
     int step = 0;
     SecureStorage::setSalt(KV_SALT_STR);
-    const bool secureReady=configManager.secure.begin();
+    bool secureReady=configManager.secure.begin();
+    if(!secureReady){delay(100);secureReady=configManager.secure.begin();}
     if (secureReady) {
         Logger::info("SecureStorage initialized successfully", "ConfigManager");
     }
@@ -94,13 +95,14 @@ void setup() {
     // Durable marker is independent of the filesystem being replaced.
     // After any interrupted write, do not trust a surviving old FS marker,
     // mount/modify partial media, or connect to a saved STA network.
-    const bool fsUpdatePending=!secureReady||configManager.secure.get("fs_update_pending","")=="1";
+    String pendingFlag;
+    if(secureReady&&!configManager.secure.getChecked("fs_update_pending",pendingFlag))secureReady=false;
+    const bool fsUpdatePending=!pendingFlag.isEmpty();
     LittleFSConfig fsConfig(false);
     LittleFS.setConfig(fsConfig);
-    const bool littleFsMounted=!fsUpdatePending && LittleFS.begin();
-    const bool littleFsReadyForStatic=littleFsMounted&&littleFsHasEntries();
-    if(fsUpdatePending)Logger::warn("Interrupted filesystem update: AP recovery required");
-    else if(!littleFsReadyForStatic)Logger::warn("Filesystem missing/incompatible: AP recovery required");
+    bootFilesystem=BootFilesystem::evaluate(secureReady,fsUpdatePending,LittleFS,[](){delay(100);});
+    const bool littleFsReadyForStatic=BootFilesystem::usable(bootFilesystem);
+    if(!littleFsReadyForStatic)Logger::warn(String(recoveryReason()).c_str(),"Boot");
     if (secureReady&&configManager.load(littleFsReadyForStatic)) {
         Logger::info("Configuration loaded successfully");
     }
@@ -151,6 +153,11 @@ void setup() {
     registerApiEndpoints(webserver);
 
     if (!littleFsReadyForStatic) {
+        webserver->raw().on("/api/v1/recovery/reason",HTTP_GET,[](){
+            auto& srv=webserver->raw();srv.keepAlive(false);
+            if(!LocalAccess::allowed(srv)){srv.send(403,"text/plain","Forbidden");return;}
+            srv.sendHeader(F("Cache-Control"),F("no-store"));srv.send(200,"text/plain; charset=utf-8",String(recoveryReason()));
+        });
         webserver->raw().on("/legacyupdate",HTTP_GET,[](){SafeOta::serveRecovery(webserver->raw());});
         webserver->raw().on("/",HTTP_GET,[](){SafeOta::serveRecovery(webserver->raw());});
         Logger::warn("Enabled legacy OTA route because LittleFS is unavailable or empty", "Global");

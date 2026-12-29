@@ -32,6 +32,10 @@ The dashboard screenshots use the current 1.1.8 web UI with a mock API; the scre
 - Open-Meteo weather, no mandatory paid API token.
 - Firmware-only OTA for compatible xCodeOn installations and runtime DRAM/IRAM and GIF FPS diagnostics.
 
+## 1.1.10 — boot recovery reliability
+
+Embedded UI and CA anchors no longer depend on obsolete copies in LittleFS when the data schema is recognized. The boot path retries transient NVS reads and mounting without formatting. Recovery shows the specific reason and remains fail-closed for unreadable NVS, interrupted writes or unrecognized data. Includes the 1.1.9 Wi-Fi and reset-counter fixes. [QA (RU)](docs/BOOT-RECOVERY-1.1.10-RU.md), 973 software checks; physical device not tested.
+
 ## 1.1.9 — Wi-Fi recovery
 
 The last confirmed Wi-Fi credentials are persisted independently of filesystem settings and reused automatically after a normal restart. A temporarily unavailable router does not erase the saved network; setup AP and bounded retry remain available. Ordinary power cycles and intentional restarts no longer count as crashes. Genuine watchdog/exception rescue remains active. Failed network changes retain the previous saved pair. [Host QA (RU)](docs/WIFI-RECOVERY-1.1.9-RU.md); physical hardware is not yet qualified.
@@ -44,7 +48,7 @@ Optimizes the GIF scanline path using aligned RGB565_BE data and direct SPI writ
 
 Only intended for **GeekMagic HelloCubic-Lite ESP8266 with 4 MB flash and ST7789 240×240**. Confirm the exact model and a 3.3 V UART recovery path first. Back up the entire private flash before installing anything.
 
-For compatible working xCodeOn RC3–1.1.8 using LittleFS schema 2, upload **firmware.bin only**. The web panel is embedded. Uploading `littlefs.bin` replaces the file system, including settings and media. Use [installation](docs/INSTALL-RU.md) and [flash recovery](docs/FLASH-RECOVERY-RU.md) guides for first-time installation.
+For compatible working xCodeOn RC3–1.1.9 using LittleFS schema 2, upload **firmware.bin only**. The web panel is embedded. Uploading `littlefs.bin` replaces the file system, including settings and media. Use [installation](docs/INSTALL-RU.md) and [flash recovery](docs/FLASH-RECOVERY-RU.md) guides for first-time installation.
 
 Default initial AP: MagicCube / 88888888, http://192.168.4.1/. These are public default credentials; use a trusted network. Do not expose the device's HTTP port to the Internet. Optional API token defaults to OFF. MQTT is local and OFF by default.
 

@@ -47,8 +47,7 @@ void brightness(uint8_t level){
 }
 void App::begin(){
   effective=settings;switchedAt=millis();startupAt=switchedAt;
-  MediaManager::begin();
-  if(!recoveryFilesystemOnly){SmartAutomation::load();Integrations::begin();}
+  if(!recoveryFilesystemOnly){MediaManager::begin();SmartAutomation::load();Integrations::begin();}
   countdownTimer.setDuration(uint32_t(settings.timerMin)*60);dirty=true;
 }
 void App::invalidate(){dirty=true;ClockFace::invalidate();}
